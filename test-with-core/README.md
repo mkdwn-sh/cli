@@ -16,3 +16,9 @@ npm i --no-save ./mkdwn-core-0.1.0.tgz && npm run test:full
 
 The pre-release workflow does exactly that before it publishes, so `npm test` is the
 public-checks subset and `npm run test:full` is the contract.
+
+`fixtures/` holds the two documents these tests need (`bad-doc.md`, `render-corpus.md`) as copies
+rather than references into core's test data. A released CLI is bundled from a tarball that ships
+only `dist/`, so a test that reached for `../mkdwn-core/test/fixtures/` would pass on a dev machine
+and skip in the job that decides what gets published. Copies keep the premise assertion honest: if
+core's rules stop overlapping on `bad-doc.md`, this suite says so instead of going quiet.
