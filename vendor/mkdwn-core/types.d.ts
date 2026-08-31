@@ -103,6 +103,7 @@ export interface DocStats {
     bytes: number;
     read_min: number;
     skim_min: number;
+    style_words: number;
     style_flags: number;
     style_flags_per_100w: number;
     style_flags_by_rule: Record<string, number>;

@@ -10,6 +10,6 @@ export { createParser, inlineText, sanitizeDiagramSource, type Parser, type Pars
 export { excerpt, headingText, renderBody, type BodyResult } from './render.js';
 export { coerceReadPaths, requiredAnchors, suggestReadPaths, validateReadPaths, type PathValidation, } from './readpaths.js';
 export { escapeAttr, escapeText, safeUrl, sanitize, type DroppedItem, type SanitizeOptions, type SanitizeResult, } from './sanitize.js';
-export { LOGO, chromeSecurityHeaders, chromeShell, embedMeta, framingHeaders, humanDuration, pageSecurityHeaders, renderPage, sliceRenderedBody, BODY_START, BODY_END, withFraming, DOCUMENT_ASSETS, assetContentType, ASSET_CACHE_CONTROL, type DocumentAsset, type PageInput, type ShellInput, } from './page.js';
+export { LOGO, chromeSecurityHeaders, chromeShell, embedMeta, framingHeaders, humanDuration, pageSecurityHeaders, renderPage, sliceRenderedBody, BODY_START, BODY_END, withFraming, DOCUMENT_ASSETS, assetContentType, ASSET_CACHE_CONTROL, type DocumentAsset, type DocumentSecurityHeaders, type PageInput, type ShellInput, } from './page.js';
 export { TEMPLATES, templateFor, templateList, templateOrThrow, type Template } from './templates.js';
 export { CREDENTIAL_TERMS, HEDGE_PHRASES, IMPERSONATION_TERMS, PERMANENCE_TERMS, RULES, RULES_BY_CODE, type RuleSpec, } from './rules.js';
