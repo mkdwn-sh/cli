@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# build output — `dist/mkdwn.js` and `dist/THIRD_PARTY_LICENSES.txt` are produced by
+# `npm run build` and enumerated explicitly in package.json's `files`, which is what puts them
+# in the published tarball. (.gitignore alone would have kept them out of it.)
+dist/
+*.tsbuildinfo
+
+# vendored core *types* are committed on purpose — see scripts/vendor-core-types.mjs
+!vendor/mkdwn-core/*.d.ts
+
+# local state from an installed dev build
+*.log
+npm-debug.log*
+.coverage/
+
+# editors and OS noise
+.DS_Store
+.idea/
+.vscode/
+*.swp

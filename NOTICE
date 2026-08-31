@@ -1,0 +1,14 @@
+mkdwn CLI
+Copyright 2026 Juan Villa
+
+This product includes software developed at mkdwn.sh (https://mkdwn.sh).
+
+The published npm artifact `@mkdwn/cli` also embeds:
+
+  * `mkdwn-core` — proprietary, see `LICENSE.core` in this package. Not offered under
+    Apache-2.0. Its source is not in the `mkdwn-sh/cli` repository.
+  * Third-party packages, each under its own licence. Their notices are reproduced verbatim in
+    `dist/THIRD_PARTY_LICENSES.txt`, collected from the bundle's own module graph.
+
+The `mkdwn` name, the `mkdwn.sh` domain, and the mkdwn visual identity are not licensed by
+anything in this repository. See README.md, "What the licence does and does not cover".

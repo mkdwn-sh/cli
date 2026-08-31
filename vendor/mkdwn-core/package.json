@@ -1,0 +1,8 @@
+{
+  "name": "@mkdwn/core",
+  "version": "0.1.0",
+  "type": "module",
+  "types": "./index.d.ts",
+  "description": "Vendored type declarations for mkdwn-core 0.1.0. Not an implementation, not a stub: importing this at runtime fails by design.",
+  "private": true
+}

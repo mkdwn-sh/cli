@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "noEmit": true,
+    // Tests may use the newer library surface (Node 22 ships it); the shipped code stays ES2022.
+    "lib": ["ES2024"],
+    "types": ["node"]
+  },
+  // Both test directories typecheck everywhere, because `vendor/mkdwn-core` carries the real
+  // declarations. Only running `test-with-core/` needs the implementation — see that file's README.
+  "include": ["src/**/*.ts", "test/**/*.ts", "test-with-core/**/*.ts"]
+}

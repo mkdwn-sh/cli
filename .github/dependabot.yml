@@ -1,0 +1,32 @@
+# Dependabot, scoped to what this repository can actually change.
+#
+# The published package has **no runtime dependencies** — `mkdwn-core` and the markdown libraries are
+# compiled into `dist/mkdwn.js` at release. So every dependency here is a build or test tool, and a
+# bump can never alter the behaviour a user sees; it can only break the build. Weekly, grouped, and
+# limited patch/minor for npm so the release toolchain does not move underneath a release without
+# being noticed.
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: '/'
+    schedule:
+      interval: weekly
+      time: '04:00'
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: '@mkdwn/core' # vendored declarations, regenerated against the real core at release
+    groups:
+      toolchain:
+        patterns:
+          - '*'
+
+  - package-ecosystem: github-actions
+    directory: '/'
+    schedule:
+      interval: weekly
+      time: '04:00'
+    groups:
+      actions:
+        patterns:
+          - '*'

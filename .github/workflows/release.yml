@@ -1,0 +1,142 @@
+name: Release
+
+# The canonical build of `@mkdwn/cli`. It is the only place the artifact exists, because it is the
+# only place the proprietary core is available to compile in.
+#
+# Chain:  tag v<version>  →  assert tag == package.json version
+#         →  build mkdwn-core from a pinned ref  →  typecheck + full tests + bundle
+#         →  check-artifact + check-tarball      →  npm publish --provenance
+#
+# Publishing authenticates with OIDC (npm trusted publishing), so no long-lived npm token lives here.
+# Configure the trusted publisher on the npm package as:
+#   Owner  mkdwn-sh  ·  Repository  cli  ·  Workflow  release.yml  ·  Actions  npm publish
+# npm cannot do the *first* publish of a package over OIDC (npm/cli#8544), so the initial 0.1.0 was
+# published by hand from a machine holding both checkouts; every version after it runs here.
+#
+# Required secret: MKDWN_CORE_TOKEN — a fine-grained PAT that can read `juanqui/mkdwn-core` and
+# nothing else. It is not exposed to fork pull requests (this is not `pull_request_target`), and the
+# clone step resets the remote so the token does not survive in .git/config.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      core_ref:
+        description: 'mkdwn-core ref to build the bundle from (tag or branch)'
+        default: 'main'
+        required: true
+
+permissions:
+  contents: read
+  id-token: write # OIDC token for npm trusted publishing + provenance
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CORE_REPO: juanqui/mkdwn-core
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      # A tag is the release. If it disagrees with the manifest, npm would publish an artifact whose
+      # name and contents disagree forever — an npm version can never be taken back.
+      - name: The tag matches the manifest
+        run: |
+          declared="$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "v${declared}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match package.json version ${declared} (expected v${declared})"
+            exit 1
+          fi
+          echo "releasing ${GITHUB_REF_NAME}"
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.x'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false # never cache a release build's install
+
+      - name: Resolve the mkdwn-core ref
+        id: core
+        env:
+          INPUT_REF: ${{ inputs.core_ref }}
+          PINNED_REF: ${{ vars.MKDWN_CORE_REF }}
+        run: |
+          # A tag release builds whatever core's default branch holds unless the repository variable
+          # pins it; a manual run always says out loud what it used. Reproducibility here means "the
+          # log names both inputs": provenance records the CLI commit and cannot record core.
+          ref="${INPUT_REF:-${PINNED_REF:-main}}"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "bundling mkdwn-core@$ref"
+
+      - name: Check out mkdwn-core
+        env:
+          MKDWN_CORE_TOKEN: ${{ secrets.MKDWN_CORE_TOKEN }}
+        run: |
+          if [ -z "$MKDWN_CORE_TOKEN" ]; then
+            echo "::error::MKDWN_CORE_TOKEN is not set. This repository cannot be released without read access to mkdwn-core — see docs/RELEASE.md."
+            exit 1
+          fi
+          git clone --depth 1 --branch "${{ steps.core.outputs.ref }}" \
+            "https://mkdwn-core:${MKDWN_CORE_TOKEN}@github.com/${CORE_REPO}" ../mkdwn-core
+          # The clone URL would otherwise sit in .git/config holding the token.
+          git -C ../mkdwn-core remote set-url origin "https://github.com/${CORE_REPO}.git"
+          git -C ../mkdwn-core log --oneline -1
+
+      - name: Build mkdwn-core
+        run: |
+          cd ../mkdwn-core
+          npm ci
+          npm run build
+
+      - run: npm ci
+
+      # The gate the whole split depends on: the declarations vendored into this repository must still
+      # describe the core being compiled in. Regenerate-and-compare, so a stale `vendor/` stops the
+      # release instead of quietly typechecking against a core that no longer exists.
+      - name: Vendored declarations match the core being bundled
+        run: |
+          node scripts/vendor-core-types.mjs ../mkdwn-core
+          if ! git diff --exit-code vendor/; then
+            echo "::error::vendor/mkdwn-core is stale relative to mkdwn-core@${{ steps.core.outputs.ref }}"
+            echo "   Commit the regenerated declarations first, then re-release."
+            exit 1
+          fi
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test (full suite, against the real core)
+        run: npm run test:full
+
+      - name: Bundle
+        run: npm run build
+
+      - name: Verify the artifact
+        run: |
+          node scripts/check-artifact.mjs
+          node scripts/check-tarball.mjs
+
+      - name: Prove the bundle runs
+        run: |
+          node dist/mkdwn.js version
+          node dist/mkdwn.js doctor --json | head -c 400
+
+      # Every gate above ran explicitly in this job; npm must not re-run them through the
+      # prepublishOnly hook, or the artifact being published is a rebuild of the one just verified.
+      - name: Publish
+        run: npm publish --provenance --access public --ignore-scripts
+
+      - name: Confirm what the registry serves
+        run: |
+          sleep 20
+          npm attestation ls "@mkdwn/cli" 2>/dev/null || echo "(no attestation listing from this npm version; check the package page)"

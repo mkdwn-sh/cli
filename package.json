@@ -1,0 +1,64 @@
+{
+  "name": "@mkdwn/cli",
+  "version": "0.1.0",
+  "description": "mkdwn.sh — write. review. gone. The command line agents push markdown through and the one that enforces the writing contract before the server ever sees the file.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.11.0"
+  },
+  "bin": {
+    "mkdwn": "./dist/mkdwn.js"
+  },
+  "main": "./dist/mkdwn.js",
+  "files": [
+    "dist/mkdwn.js",
+    "dist/THIRD_PARTY_LICENSES.txt",
+    "LICENSE",
+    "LICENSE.core",
+    "NOTICE",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mkdwn-sh/cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mkdwn-sh/cli/issues"
+  },
+  "homepage": "https://mkdwn.sh",
+  "keywords": [
+    "markdown",
+    "publishing",
+    "cli",
+    "mcp",
+    "agent",
+    "review",
+    "lint"
+  ],
+  "scripts": {
+    "build": "tsc -b && node scripts/bundle.mjs",
+    "build:tsc": "tsc -b",
+    "clean": "rm -rf dist *.tsbuildinfo",
+    "typecheck": "tsc -b --force && tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:full": "vitest run --config vitest.config.full.ts",
+    "licenses": "node scripts/bundle.mjs --licenses-only",
+    "artifact": "node scripts/check-artifact.mjs",
+    "check:packaging": "node scripts/check-artifact.mjs --manifest-only",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm run build && node scripts/check-artifact.mjs && npm run test:full"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@mkdwn/core": "file:vendor/mkdwn-core",
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
+}

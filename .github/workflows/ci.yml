@@ -1,0 +1,51 @@
+name: CI
+
+# What a public clone can prove about itself: the sources typecheck against the vendored
+# declarations, the suite that needs no proprietary code passes, and the packaging invariants that
+# decide whether an installed `mkdwn` has anything to run still hold.
+#
+# Deliberately absent here: `npm run build` and `npm run test:full`. Both need `mkdwn-core`, which is
+# not in this repository. They run on every release, in release.yml, against the same core that gets
+# compiled into the artifact — so a green CI here is a necessary condition, not the whole claim.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 22 is the floor the package declares; 24 is what an installer with a current node will get.
+        node: ['22.x', '24.x']
+    name: node ${{ matrix.node }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          # No registry-url: nothing here publishes, and setting it invites a token into the env.
+
+      - run: npm ci
+
+      - name: Typecheck src, test, and test-with-core
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Packaging invariants
+        run: npm run check:packaging

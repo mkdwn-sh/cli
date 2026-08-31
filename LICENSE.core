@@ -1,0 +1,34 @@
+LICENSE.core — the embedded mkdwn-core component
+
+The file `dist/mkdwn.js` in this npm package contains compiled code from `mkdwn-core`, the
+markdown analysis, writing-contract, rendering, sanitization, and read-path pipeline of
+mkdwn.sh. `mkdwn-core` is proprietary.
+
+Copyright (c) 2026 Juan Villa. All rights reserved.
+
+What you may do
+
+  * Run it, as part of `mkdwn`.
+  * Inspect the compiled artifact that is on your own machine.
+  * Redistribute this npm package unchanged, with all licence files intact.
+
+What this does not grant
+
+  * Any right under the Apache License 2.0 that covers the rest of this package. That licence
+    applies to the sources of https://github.com/mkdwn-sh/cli — the argument parser, the HTTP
+    client, the credential handling, the MCP bridge, the tests. It does not apply to `mkdwn-core`.
+  * Any right to redistribute, publish, or expose the `mkdwn-core` source, or to operate a
+    service using it.
+  * Any right to the `mkdwn` name or the mkdwn.sh brand.
+
+Why it is embedded at all
+
+`mkdwn check` runs the same code the server runs, so the two can never disagree about your
+document. That property is worth more than a smaller artifact. It does mean the compiled form of
+`mkdwn-core` reaches every machine that installs this CLI; no source map is published, and none
+is needed, because the TypeScript is not what is being licensed here.
+
+The source of `mkdwn-core` is not published and `@mkdwn/core` is deliberately absent from the npm
+registry. If you are trying to read the pipeline, ask rather than reconstruct it: the rules it
+enforces are already published in full at https://mkdwn.sh/rules.json, and they are the part that
+matters for writing.

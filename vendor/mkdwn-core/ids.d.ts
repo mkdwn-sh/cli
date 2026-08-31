@@ -1,0 +1,12 @@
+export declare function newDocId(): string;
+export declare function newUserId(): string;
+export declare function newTokenId(): string;
+export declare function newApiToken(): string;
+export declare function randomSecret(bytes?: number): string;
+export declare function fromBase64Url(text: string): Uint8Array;
+export declare function base64Url(buf: Uint8Array): string;
+export declare function newUserCode(): string;
+export declare function normalizeUserCode(input: string): string | null;
+export declare function sha256Hex(input: string): Promise<string>;
+export declare function hmacHex(secret: string, input: string): Promise<string>;
+export declare function safeEqual(a: string, b: string): boolean;
